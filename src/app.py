@@ -1,5 +1,7 @@
 import os
 from dotenv import load_dotenv
+from flask_limiter import Limiter
+from flask_wtf.csrf import CSRFProtect
 from flask import Flask, request, render_template, redirect, url_for, flash, session
 from .db import (
         insert_user_table, 
@@ -20,8 +22,18 @@ STATIC_DIR = os.path.join(BASE_DIR, '..', 'static')
 app = Flask(__name__, template_folder=TEMPLATES_DIR, static_folder=STATIC_DIR)
 
 
+limiter = Limiter(
+        get_user_ip(),
+        app=app,
+        default_limits='3 per minute',
+        storage_url='memory://',
+)
+
 load_dotenv()
 app.secret_key = os.getenv('SECRET_KEY', 'fallback-secret-key')
+
+
+csrf = CSRFProject(app)
 
 
 @app.route('/')
@@ -35,6 +47,7 @@ def get_user_ip():
 
 
 @app.route('/index', methods=['GET', 'POST'])
+@limiter.limit(method=['POST'])
 def checking():
     result = None
     if request.method == 'POST':
@@ -53,6 +66,7 @@ def get_history():
 
 
 @app.route('/registration', methods=['GET', 'POST'])
+@limiter.limit('5 per minute', method=['POST'])
 def registrate_user():
     if request.method == 'POST':
         user_name = request.form.get('nickname', '').strip()
@@ -74,6 +88,7 @@ def registrate_user():
 
 
 @app.route('/login', methods=['GET', 'POST'])
+@limiter.limit('5 per minute', method=['POST'])
 def login_user():
     if request.method == 'POST':
         name = request.form.get('user_name', '').strip()
