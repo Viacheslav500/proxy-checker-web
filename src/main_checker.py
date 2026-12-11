@@ -1,5 +1,7 @@
 import re
 import requests
+import ipaddress
+from urllib.parse import urlsplit
 
 
 proxy_pattern = re.compile(
@@ -12,7 +14,23 @@ proxy_pattern = re.compile(
 
 
 def is_valid_proxy(proxy_add):
-    return proxy_pattern.fullmatch(proxy_add) is not None
+    if proxy_pattern.fullmatch(proxy_add) is None:
+        return False
+
+    host = urlsplit(proxy_add).hostname
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+
+    return not (
+        ip.is_loopback
+        or ip.is_private
+        or ip.is_link_local
+        or ip.is_unspecified
+        or ip.is_reserved
+        or ip.is_multicast
+    )
 
 
 def check_proxy(proxy):
