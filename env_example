@@ -1,0 +1,7 @@
+ROOT_PASSWORD = password for root
+DATABASE_NAME = name of the database
+USERNAME = name of the user for db
+PASSWORD_MYSQL = sql password
+SECRET_KEY = your secret key
+
+BEHIND_PROXY = 0 #for now it's zero but if the website runs on real server with nginx it will need a proper count if how many hops there are before gunicorn and flask to show correct ip address of a user
