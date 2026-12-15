@@ -41,7 +41,7 @@ def test_check_proxy():
     fake_answer = Mock()
     fake_answer.status_code = 200
     with patch('src.main_checker.requests.get', return_value=fake_answer):
-        result = check_proxy('http://127.0.0.1:8080')
+        result = check_proxy('http://123.154.54.43:8080')
     assert result == 'Valid'
 
 
@@ -57,5 +57,5 @@ def test_check_proxy_other_answers(status_code, expected):
     fake_answer = Mock()
     fake_answer.status_code = status_code
     with patch('src.main_checker.requests.get', return_value=fake_answer):
-        result = check_proxy('http://127.0.0.1:8080')
+        result = check_proxy('http://123.154.54.43:8080')
     assert result == expected

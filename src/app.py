@@ -2,7 +2,15 @@ import os
 from dotenv import load_dotenv
 from flask_limiter import Limiter
 from flask_wtf.csrf import CSRFProtect
-from flask import Flask, request, render_template, redirect, url_for, flash, session
+from werkzeug.middleware.proxy_fix import ProxyFix
+from flask import (
+        Flask, 
+        request, 
+        render_template, 
+        redirect, url_for, 
+        flash, 
+        session
+)
 from .db import (
         insert_user_table, 
         insert_proxy_data, 
@@ -27,6 +35,16 @@ app.secret_key = os.getenv('SECRET_KEY')
 
 
 csrf = CSRFProtect(app)
+
+
+if os.getenv('BEHIND_PROXY') == '1':
+    app.wsgi_app = ProxyFix(
+            app.wsgi_app, 
+            x_for=1, 
+            x_proto=1, 
+            x_host=1, 
+            x_prefix=1
+            )
 
 
 @app.route('/')
@@ -112,7 +130,3 @@ def login_user():
 def logout():
     session.clear()
     return redirect(url_for('showing_main_page'))
-
-
-if __name__ == '__main__':
-    app.run(debug=True)
